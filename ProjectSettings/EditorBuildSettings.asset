@@ -6,11 +6,14 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/Startscreen.unity
+    guid: 5b8d3f7a2c1e4a9d8e6f0a3b7c2d9e41
   - enabled: 1
-    path: Assets/Scenes/Wald.unity
-    guid: 49abf6ce3ae6e3d438ea28d360117617
+    path: Assets/Scenes/Werkstatt.unity
+    guid: e2a2a8f1620d93c44b31130f81e6a61d
+  - enabled: 1
+    path: Assets/Scenes/dronen.unity
+    guid: 61257cce1cd6a8b4da4a19ea3bd34054
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

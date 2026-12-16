@@ -89,6 +89,40 @@ public static class UiSprites
                       Seg(p, new Vector2(32f, 48f), new Vector2(62f, 78f), 5.5f)), 0f);
     }
 
+    /// <summary>Kompass-Symbol für den Geführten Modus.</summary>
+    public static Sprite Kompass()
+    {
+        return Create("kompass", 96, p =>
+            Mathf.Min(Mathf.Abs(Vector2.Distance(p, Mitte96) - 34f) - 3.5f,
+                      Seg(p, new Vector2(36f, 36f), new Vector2(62f, 62f), 4f)), 0f);
+    }
+
+    /// <summary>Drei Schieberegler als Symbol für den Freien Modus.</summary>
+    public static Sprite Regler()
+    {
+        return Create("regler", 96, p =>
+        {
+            float d = Seg(p, new Vector2(26f, 18f), new Vector2(26f, 78f), 2.5f);
+            d = Mathf.Min(d, Seg(p, new Vector2(48f, 18f), new Vector2(48f, 78f), 2.5f));
+            d = Mathf.Min(d, Seg(p, new Vector2(70f, 18f), new Vector2(70f, 78f), 2.5f));
+            d = Mathf.Min(d, Vector2.Distance(p, new Vector2(26f, 36f)) - 8f);
+            d = Mathf.Min(d, Vector2.Distance(p, new Vector2(48f, 62f)) - 8f);
+            d = Mathf.Min(d, Vector2.Distance(p, new Vector2(70f, 44f)) - 8f);
+            return d;
+        }, 0f);
+    }
+
+    /// <summary>Weicher Lichtfleck (Verlauf von der Mitte nach außen) für den Hintergrund.</summary>
+    public static Sprite Glow()
+    {
+        return Create("glow", 128, p =>
+        {
+            float t = Mathf.Clamp01(Vector2.Distance(p, new Vector2(64f, 64f)) / 64f);
+            float alpha = (1f - t) * (1f - t);
+            return 0.5f - alpha;
+        }, 0f);
+    }
+
     static float SdfRahmen(Vector2 p)
     {
         float d = Box(p, Mitte96, new Vector2(13f, 13f), 4f);

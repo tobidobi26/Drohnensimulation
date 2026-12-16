@@ -20,25 +20,27 @@ public class WerkstattController : MonoBehaviour
     [Header("Optional")]
     [Tooltip("Eigenes Propeller-Bild für die Drohne (sonst wird ein Standard-Propeller gezeichnet)")]
     public Sprite rotorSprite;
-    [Tooltip("Szene, die der Zurück-Button im freien Modus lädt (muss in den Build Settings stehen)")]
-    public string zurueckSzene = "dronen";
+    [Tooltip("Szene, die der Zurück-Button lädt (muss in den Build Settings stehen)")]
+    public string zurueckSzene = "Startscreen";
 
     // ---------- Farben ----------
-    static readonly Color Hintergrund = Hex("0A0F1E");
-    static readonly Color PanelFarbe = Hex("0E1629");
-    static readonly Color KachelFarbe = Hex("141E38");
-    static readonly Color KachelHover = Hex("19264A");
-    static readonly Color KachelAktiv = Hex("0F3045");
-    static readonly Color RumpfLeer = Hex("101A33");
-    static readonly Color Rand = Hex("27365A");
-    static readonly Color Akzent = Hex("22D3EE");
-    static readonly Color AkzentDunkel = Hex("0E7490");
-    static readonly Color TextHell = Hex("E8EEFB");
-    static readonly Color TextGedaempft = Hex("8E9BBA");
-    static readonly Color TextDunkel = Hex("04222B");
-    static readonly Color Erfolg = Hex("34D399");
-    static readonly Color Warnung = Hex("FBBF24");
-    static readonly Color Fehler = Hex("F87171");
+    // Palette "Schiefer und Messing": ruhige graue Flächen, ein einziger warmer Akzent.
+    static readonly Color Hintergrund = Hex("16191D");
+    static readonly Color PanelFarbe = Hex("1B1F24");
+    static readonly Color KachelFarbe = Hex("232830");
+    static readonly Color KachelHover = Hex("2A3039");
+    static readonly Color KachelAktiv = Hex("2E2B26");
+    static readonly Color RumpfLeer = Hex("1D2126");
+    static readonly Color Rand = Hex("353B44");
+    static readonly Color Akzent = Hex("C2A472");
+    static readonly Color AkzentDunkel = Hex("6F5F43");
+    static readonly Color Linie = Hex("D9D6D0");
+    static readonly Color TextHell = Hex("E8E5DF");
+    static readonly Color TextGedaempft = Hex("979CA4");
+    static readonly Color TextDunkel = Hex("1C1A15");
+    static readonly Color Erfolg = Hex("A3BF9C");
+    static readonly Color Warnung = Hex("D6A76B");
+    static readonly Color Fehler = Hex("D58A80");
 
     const float PanelBreite = 520f;
     const int RotorAnzahl = 4;
@@ -150,6 +152,14 @@ public class WerkstattController : MonoBehaviour
         konfig.Geaendert += OnKonfigGeaendert;
         konfig.Laden(katalog); // stellt die zuletzt gespeicherte Konfiguration wieder her
 
+        // Vom Startscreen aus im Geführten Modus starten: mit Schritt 1 beginnen
+        if (WerkstattModus.GefuehrtStarten)
+        {
+            gefuehrt = true;
+            schritt = 0;
+            WerkstattModus.GefuehrtStarten = false;
+        }
+
         AnsichtNeu();
         AktualisiereDrohne();
         AktualisiereStatistik();
@@ -229,9 +239,6 @@ public class WerkstattController : MonoBehaviour
         Image bg = NewImage("Hintergrund", root, null, Hintergrund);
         Stretch(bg.rectTransform);
 
-        Image raster = NewImage("Raster", root, UiSprites.Raster(), MitAlpha(Akzent, 0.05f));
-        raster.type = Image.Type.Tiled;
-        Stretch(raster.rectTransform);
 
         BaueBuehne();
         BaueSeitenpanel();
@@ -244,7 +251,7 @@ public class WerkstattController : MonoBehaviour
         stage = NewRect("Buehne", root);
         Stretch(stage, 0f, 0f, PanelBreite, 0f);
 
-        titelText = NewText("Titel", stage, "Drohnenwerkstatt", 46, TextHell, FontStyles.Bold, TextAlignmentOptions.TopLeft);
+        titelText = NewText("Titel", stage, "Drohnenwerkstatt", 44, TextHell, FontStyles.Normal, TextAlignmentOptions.TopLeft);
         Anchor(titelText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(56f, -44f), new Vector2(800f, 58f));
 
         untertitelText = NewText("Untertitel", stage, "", 22, TextGedaempft, FontStyles.Normal, TextAlignmentOptions.TopLeft);
@@ -377,7 +384,7 @@ public class WerkstattController : MonoBehaviour
         v.childForceExpandHeight = true;
 
         NewText("Label", zelle, label, 15, TextGedaempft, FontStyles.Normal, TextAlignmentOptions.Center);
-        return NewText("Wert", zelle, "-", 28, TextHell, FontStyles.Bold, TextAlignmentOptions.Center);
+        return NewText("Wert", zelle, "-", 28, TextHell, FontStyles.Normal, TextAlignmentOptions.Center);
     }
 
     // ---------- Seitenpanel (rechts) ----------
@@ -414,7 +421,7 @@ public class WerkstattController : MonoBehaviour
         // Kopf: Titel, Untertitel, Anzahl
         RectTransform kopf = NewRect("Kopf", inhalt);
         Elem(kopf.gameObject, -1f, 70f, -1f);
-        panelTitel = NewText("Titel", kopf, "Bauteile", 36, TextHell, FontStyles.Bold, TextAlignmentOptions.TopLeft);
+        panelTitel = NewText("Titel", kopf, "Bauteile", 32, TextHell, FontStyles.Normal, TextAlignmentOptions.TopLeft);
         Anchor(panelTitel.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(340f, 44f));
         panelUntertitel = NewText("Untertitel", kopf, "", 18, TextGedaempft, FontStyles.Normal, TextAlignmentOptions.TopLeft);
         Anchor(panelUntertitel.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -44f), new Vector2(400f, 26f));
@@ -547,7 +554,7 @@ public class WerkstattController : MonoBehaviour
     void BaueDetails(Transform parent)
     {
         Image karte = NewImage("Details", parent, UiSprites.RoundedRect(16), KachelFarbe, true);
-        Elem(karte.gameObject, -1f, 158f, -1f);
+        Elem(karte.gameObject, -1f, 138f, -1f);
         Image rand = NewImage("Rand", karte.transform, UiSprites.RoundedOutline(16, 2f), Rand, true);
         Stretch(rand.rectTransform);
 
@@ -562,7 +569,7 @@ public class WerkstattController : MonoBehaviour
         v.childForceExpandHeight = false;
 
         detailKat = NewText("Kategorie", text, "", 13, Akzent, FontStyles.Bold, TextAlignmentOptions.TopLeft);
-        Elem(detailKat.gameObject, -1f, 18f, -1f);
+        detailKat.gameObject.SetActive(false); // keine überflüssige Zeile über dem Namen
         detailName = NewText("Name", text, "", 22, TextHell, FontStyles.Bold, TextAlignmentOptions.TopLeft);
         detailName.overflowMode = TextOverflowModes.Ellipsis;
         Elem(detailName.gameObject, -1f, 30f, -1f);
@@ -586,7 +593,7 @@ public class WerkstattController : MonoBehaviour
 
         RectTransform kopf = NewRect("Kopf", checklistRoot);
         Elem(kopf.gameObject, -1f, 34f, -1f);
-        TextMeshProUGUI titel = NewText("Titel", kopf, "Checkliste", 24, TextHell, FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
+        TextMeshProUGUI titel = NewText("Titel", kopf, "Checkliste", 22, TextHell, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
         Stretch(titel.rectTransform);
         fortschrittText = NewText("Fortschritt", kopf, "0/6", 20, Akzent, FontStyles.Bold, TextAlignmentOptions.MidlineRight);
         Stretch(fortschrittText.rectTransform);
@@ -611,7 +618,7 @@ public class WerkstattController : MonoBehaviour
         wert.overflowMode = TextOverflowModes.Ellipsis;
         Anchor(wert.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-56f, 0f), new Vector2(200f, 28f));
 
-        Image box = NewImage("Box", bg.transform, UiSprites.RoundedRect(7), Hex("0B1226"), true);
+        Image box = NewImage("Box", bg.transform, UiSprites.RoundedRect(7), Hex("15181C"), true);
         Anchor(box.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-14f, 0f), new Vector2(26f, 26f));
         Image boxRand = NewImage("Rand", box.transform, UiSprites.RoundedOutline(7, 2f), Rand, true);
         Stretch(boxRand.rectTransform);
@@ -690,7 +697,7 @@ public class WerkstattController : MonoBehaviour
         icon.preserveAspect = true;
         Anchor(icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(52f, 52f));
 
-        TextMeshProUGUI label = NewText("Name", bg.transform, b.name, 16, TextHell, FontStyles.Bold, TextAlignmentOptions.Center);
+        TextMeshProUGUI label = NewText("Name", bg.transform, b.name, 16, TextHell, FontStyles.Normal, TextAlignmentOptions.Center);
         label.overflowMode = TextOverflowModes.Ellipsis;
         RectTransform lrt = label.rectTransform;
         lrt.anchorMin = new Vector2(0f, 0f);
@@ -787,10 +794,15 @@ public class WerkstattController : MonoBehaviour
                 schritt--;
                 AnsichtNeu();
             }
-            else SetGefuehrt(false);
+            else ZurueckZurSzene();
             return;
         }
 
+        ZurueckZurSzene();
+    }
+
+    void ZurueckZurSzene()
+    {
         if (!string.IsNullOrEmpty(zurueckSzene) && Application.CanStreamedLevelBeLoaded(zurueckSzene))
             SceneManager.LoadScene(zurueckSzene);
         else
@@ -896,7 +908,7 @@ public class WerkstattController : MonoBehaviour
             bool fertig = konfig.HatKategorie(z.kategorie);
             bool aktuell = Schritte[schritt] == z.kategorie;
             z.rand.color = aktuell ? Akzent : Rand;
-            z.box.color = fertig ? Akzent : Hex("0B1226");
+            z.box.color = fertig ? Akzent : Hex("15181C");
             z.haken.SetActive(fertig);
             z.text.color = (aktuell || fertig) ? TextHell : TextGedaempft;
             Bauteil b = konfig.Get(z.kategorie);
@@ -959,13 +971,14 @@ public class WerkstattController : MonoBehaviour
         bool motor = konfig.HatKategorie(BauteilKategorie.Motoren);
         bool prop = konfig.HatKategorie(BauteilKategorie.Propeller);
 
-        rumpf.color = rahmen ? KachelAktiv : RumpfLeer;
-        rumpfRand.color = rahmen ? Akzent : AkzentDunkel;
-        foreach (Image arm in armBilder) arm.color = rahmen ? Akzent : MitAlpha(AkzentDunkel, 0.5f);
-        foreach (Image ring in ringBilder) ring.color = prop ? Akzent : MitAlpha(Akzent, 0.4f);
-        foreach (Image m in motorBilder) m.color = MitAlpha(Akzent, motor ? 1f : 0.12f);
-        foreach (Image p in propBilder) p.color = MitAlpha(Akzent, prop ? 1f : 0.18f);
-        foreach (var kv in slotBilder) kv.Value.color = MitAlpha(Akzent, konfig.HatKategorie(kv.Key) ? 1f : 0.28f);
+        // Die Drohne ist als helle Linienzeichnung gehalten. Nur eingebaute Motoren tragen den Akzent.
+        rumpf.color = rahmen ? KachelHover : RumpfLeer;
+        rumpfRand.color = rahmen ? MitAlpha(Linie, 0.9f) : MitAlpha(Linie, 0.25f);
+        foreach (Image arm in armBilder) arm.color = MitAlpha(Linie, rahmen ? 0.8f : 0.15f);
+        foreach (Image ring in ringBilder) ring.color = MitAlpha(Linie, prop ? 0.9f : 0.25f);
+        foreach (Image m in motorBilder) m.color = motor ? Akzent : MitAlpha(Linie, 0.1f);
+        foreach (Image p in propBilder) p.color = MitAlpha(Linie, prop ? 0.95f : 0.15f);
+        foreach (var kv in slotBilder) kv.Value.color = MitAlpha(Linie, konfig.HatKategorie(kv.Key) ? 0.95f : 0.25f);
     }
 
     void AktualisiereStatistik()
@@ -988,19 +1001,19 @@ public class WerkstattController : MonoBehaviour
     //  UI-Hilfsfunktionen
     // ===================================================================
 
-    static Color Hex(string hex)
+    internal static Color Hex(string hex)
     {
         Color c;
         ColorUtility.TryParseHtmlString("#" + hex, out c);
         return c;
     }
 
-    static Color MitAlpha(Color c, float alpha)
+    internal static Color MitAlpha(Color c, float alpha)
     {
         return new Color(c.r, c.g, c.b, alpha);
     }
 
-    static void Stretch(RectTransform rt, float links = 0f, float unten = 0f, float rechts = 0f, float oben = 0f)
+    internal static void Stretch(RectTransform rt, float links = 0f, float unten = 0f, float rechts = 0f, float oben = 0f)
     {
         rt.anchorMin = Vector2.zero;
         rt.anchorMax = Vector2.one;
@@ -1008,7 +1021,7 @@ public class WerkstattController : MonoBehaviour
         rt.offsetMax = new Vector2(-rechts, -oben);
     }
 
-    static void Anchor(RectTransform rt, Vector2 anker, Vector2 pivot, Vector2 position, Vector2 groesse)
+    internal static void Anchor(RectTransform rt, Vector2 anker, Vector2 pivot, Vector2 position, Vector2 groesse)
     {
         rt.anchorMin = anker;
         rt.anchorMax = anker;
@@ -1027,7 +1040,7 @@ public class WerkstattController : MonoBehaviour
         return le;
     }
 
-    static RectTransform NewRect(string objName, Transform parent)
+    internal static RectTransform NewRect(string objName, Transform parent)
     {
         GameObject go = new GameObject(objName, typeof(RectTransform));
         go.layer = 5;
@@ -1036,7 +1049,7 @@ public class WerkstattController : MonoBehaviour
         return rt;
     }
 
-    static Image NewImage(string objName, Transform parent, Sprite sprite, Color farbe, bool sliced = false, bool raycast = false)
+    internal static Image NewImage(string objName, Transform parent, Sprite sprite, Color farbe, bool sliced = false, bool raycast = false)
     {
         RectTransform rt = NewRect(objName, parent);
         Image img = rt.gameObject.AddComponent<Image>();
@@ -1047,7 +1060,7 @@ public class WerkstattController : MonoBehaviour
         return img;
     }
 
-    static TextMeshProUGUI NewText(string objName, Transform parent, string text, float groesse, Color farbe,
+    internal static TextMeshProUGUI NewText(string objName, Transform parent, string text, float groesse, Color farbe,
         FontStyles stil, TextAlignmentOptions ausrichtung)
     {
         RectTransform rt = NewRect(objName, parent);
@@ -1058,10 +1071,30 @@ public class WerkstattController : MonoBehaviour
         t.fontStyle = stil;
         t.alignment = ausrichtung;
         t.raycastTarget = false;
+        if (groesse >= 30f) t.characterSpacing = -1f; // große Überschriften etwas enger setzen
+        TMP_FontAsset schrift = Schrift();
+        if (schrift != null) t.font = schrift;
         return t;
     }
 
-    static Button Klickbar(Graphic g, UnityEngine.Events.UnityAction aktion)
+    static TMP_FontAsset schriftAsset;
+    static bool schriftGeladen;
+
+    /// <summary>
+    /// Eigene Schrift: Lege ein TMP-Font-Asset unter Assets/Resources/Fonts/UI ab,
+    /// dann benutzen Werkstatt und Startscreen automatisch diese Schrift.
+    /// </summary>
+    static TMP_FontAsset Schrift()
+    {
+        if (!schriftGeladen)
+        {
+            schriftAsset = Resources.Load<TMP_FontAsset>("Fonts/UI");
+            schriftGeladen = true;
+        }
+        return schriftAsset;
+    }
+
+    internal static Button Klickbar(Graphic g, UnityEngine.Events.UnityAction aktion)
     {
         Button btn = g.gameObject.AddComponent<Button>();
         btn.transition = Selectable.Transition.None;
@@ -1086,8 +1119,8 @@ public class WerkstattController : MonoBehaviour
         Color normal = gefuellt ? Akzent : KachelFarbe;
         ColorBlock cb = ColorBlock.defaultColorBlock;
         cb.normalColor = normal;
-        cb.highlightedColor = gefuellt ? Hex("67E8F9") : KachelHover;
-        cb.pressedColor = gefuellt ? AkzentDunkel : Hex("0F1A33");
+        cb.highlightedColor = gefuellt ? Hex("D4BA8A") : KachelHover;
+        cb.pressedColor = gefuellt ? AkzentDunkel : Hex("1A1D22");
         cb.selectedColor = normal;
         cb.disabledColor = MitAlpha(normal, 0.4f);
         cb.colorMultiplier = 1f;
